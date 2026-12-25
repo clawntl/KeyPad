@@ -14,6 +14,8 @@ Read before starting work:
 
 - `docs/PLAN.md`: phases, and what "done" means for each. Work on one phase at a time.
 - `docs/LOOK.md`: the measured look. Use its numbers. Do not style by eye.
+- `docs/BEHAVIOUR.md`: how it should move and respond, and HeliBoard's rough edges.
+- `docs/SETUP.md`: tools, devices and emulators.
 
 ## Rules that are easy to break
 
@@ -22,6 +24,10 @@ Read before starting work:
 - **No swipe (glide) typing.** Keep it off, hide its settings, do not ship or ask for the library. Leave
   the upstream code in place so merges stay easy.
 - **No internet permission,** ever. That rules out GIF search, online stickers and Translate.
+- **Copy how Gboard looks and acts, never its contents.** Work from what it shows on screen: `tools/keypad/capture.py`
+  records sizes, colours and timing. If a value can't be seen, it may be read from the APK's **resource values** (colours, sizes,
+  durations), as `docs/LOOK.md` explains. Do not decompile, read or paraphrase its code, and do not copy its files. If
+  decompiled Gboard code turns up in the repo, `/reference/` or a prompt, stop and say so without using it.
 - **No Google branding.** The font may be Google Sans (OFL) and icons Material Symbols (Apache-2.0). Never
   extract images, icons or sounds from the Gboard app, and never use the Gboard or Google name or logo as ours.
 - **Never open issues or pull requests on HeliBoard or Inlay.** HeliBoard bans AI-generated ones. Pull requests go
@@ -94,8 +100,10 @@ Needs JDK 17, Android SDK platform 37 and NDK 28.0.13004108. On Windows use `gra
 ./gradlew assembleDebugNoMinify      # fast local build
 ./gradlew testRunTestsUnitTest       # the tests CI runs
 adb install -r <the APK under app/build/outputs/apk/>
+python -m unittest discover tools/keypad   # tests for the capture tool
 ```
 
+- Check the look with `tools/keypad/capture.py compare`, against a Gboard capture from the same device. Report its output, not an impression.
 - Write the test first for anything in `controller.input` or `controller.nav`.
 - Every phase in `docs/PLAN.md` ends with checks on a real device. You cannot do those yourself: build the APK, list exactly what
   to check, and stop. Never tick a device check without the owner's result.

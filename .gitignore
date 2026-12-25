@@ -16,3 +16,4 @@ tools/*.txt
 *.diff
 *.sh
 /reference/
+__pycache__/

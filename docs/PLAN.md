@@ -1,6 +1,6 @@
 # Plan
 
-KeyPad = HeliBoard, with a stock Gboard look and Inlay-style controller typing.
+KeyPad = HeliBoard, with a stock Gboard look and feel, and Inlay-style controller typing.
 
 Phases run in order. Each ends with a check on a real device, and the next one doesn't start until it passes.
 **(device)** marks checks only the owner can do.
@@ -45,13 +45,15 @@ Up from the top row reaches the suggestions or toolbar. First run asks for one p
 
 ## Phase 0: Baseline
 
-- [ ] **(device)** Gboard screenshots into `/reference/`: portrait light mode; suggestions showing while typing; Shift on and Caps Lock; `?123` and `=\<` pages;
-      emoji panel; a long-press popup; landscape on the G2, docked and floating
+- [ ] Tools installed as in `SETUP.md`
+- [ ] **(device)** `capture.py tour` with Gboard, on the phone and on the G2
+- [ ] **(device)** `capture.py video` with Gboard, one for each unmeasured row in `BEHAVIOUR.md`
+- [ ] **(device)** `capture.py jank typing` on Gboard and HeliBoard, three runs each
 - [ ] **(device)** G2 details: `adb shell wm density`, `adb shell dumpsys input`, `adb shell getevent -lp`, repeated in each Controller Style and L2/R2 Mode in Handheld Settings
 - [ ] **(device)** Type the ten phrases below on LeanKeyboard, Inlay and Gboard; note time and errors
-- [ ] Fill the **unmeasured** items in `LOOK.md` from the screenshots
+- [ ] Fill the **unmeasured** items in `LOOK.md` and `BEHAVIOUR.md` from the captures
 
-Phase 1 can start before this is finished. Phase 2 needs the portrait screenshots; phase 3 needs the G2 details.
+Phase 1 can start before this is finished. Phase 2 needs the phone captures, phase 3 the videos, and phase 4 the G2 details.
 
 ## Phase 1: A separate app
 
@@ -82,10 +84,26 @@ Makes KeyPad a good everyday phone keyboard before any controller work.
 - [ ] Tests for sizes and tones
 
 **Done when**
-- [ ] Every check in `LOOK.md` passes in dark and light mode
+- [ ] `capture.py compare` against Gboard shows only the differences listed in `LOOK.md`, in dark and light mode
 - [ ] **(device)** The owner uses it on the phone for two days and has no "that's not Gboard" list left
 
-## Phase 3: Controller typing
+## Phase 3: Gboard feel
+
+- [ ] Key popup, pressed state, accents popup and panel changes, timed from the videos
+- [ ] Space bar: a larger distance before the cursor moves, with no jump when it starts
+- [ ] Delete: speed-up and whole words, matched to Gboard
+- [ ] Suggestions replace the toolbar while typing, without a jump
+- [ ] Autocorrect: test set of real examples, then tuning, as in `BEHAVIOUR.md`
+- [ ] Layout choices (docked, split, floating) behind one toolbar button
+- [ ] Late frames measured on a release build and fixed
+
+**Done when**
+- [ ] Every row in `BEHAVIOUR.md` has a measured Gboard value and a decision
+- [ ] The autocorrect test set scores better than HeliBoard's defaults
+- [ ] **(device)** `capture.py jank` shows no more late frames than Gboard, on the phone and the G2
+- [ ] **(device)** The owner's list of rough edges in `BEHAVIOUR.md` is empty after two days of use
+
+## Phase 4: Controller typing
 
 - [ ] `controller.input`: buttons, hat, sticks and triggers to actions, adapted from Inlay's `GridKeyboardService`, `InputHelpers` and `FaceButtons`
 - [ ] `controller.nav`: next key by position, remembering the column across wide keys
@@ -101,9 +119,9 @@ twice; closing or disconnecting mid-hold leaves nothing repeating.
 **Done when**
 - [ ] **(device)** All ten phrases typed on the G2 without touching the screen, with no lost or doubled presses
 - [ ] **(device)** The app underneath never reacts, and game controls work the moment the keyboard closes
-- [ ] **(device)** With no controller, the phone still looks exactly as it did in phase 2
+- [ ] **(device)** With no controller, the phone still looks and behaves exactly as it did in phase 3
 
-## Phase 4: Layouts that switch
+## Phase 5: Layouts that switch
 
 - [ ] Large split and small panel, built on HeliBoard's split and floating modes
 - [ ] Automatic switching with the rules above, L3, and the lock setting
@@ -113,7 +131,7 @@ twice; closing or disconnecting mid-hold leaves nothing repeating.
 - [ ] Tests confirm 7 mm keys and 15% coverage at 1920 × 1080
 - [ ] **(device)** No wrong key typed when the layout changes, over a normal day of use
 
-## Phase 5: Everything by controller
+## Phase 6: Everything by controller
 
 - [ ] Suggestions, toolbar, emoji (with search and categories), clipboard, symbols, accents popup, cursor and selection
 - [ ] Settings usable by controller
@@ -121,7 +139,7 @@ twice; closing or disconnecting mid-hold leaves nothing repeating.
 **Done when**
 - [ ] **(device)** Each one can be opened, used and closed without touching the screen
 
-## Phase 6: More devices and release
+## Phase 7: More devices and release
 
 - [ ] Optional dual-stick mode: each stick moves a cursor on its half, L2/R2 type
 - [ ] 4:3, small and vertical handhelds; a phone with a Bluetooth controller
@@ -166,4 +184,4 @@ twice; closing or disconnecting mid-hold leaves nothing repeating.
 | Gboard changes its look | `LOOK.md` is dated; update the numbers, not the code around them |
 | Some apps draw their own keyboard or take buttons first | The first can't be fixed; an optional accessibility service may help the second |
 | Developer verification goes global from 2027 | `adb install` is exempt; a public release needs a developer account |
-| Look-alike concerns | Own name and icon, open fonts and icons, nothing taken from the Gboard app |
+| Look-alike concerns | Own name and icon, open fonts and icons, measured from the screen, no Gboard code or files |

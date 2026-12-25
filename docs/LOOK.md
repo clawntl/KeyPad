@@ -5,6 +5,22 @@ With no controller in use, KeyPad should look like stock Gboard. This file holds
 **Source:** a screenshot of Gboard in portrait on the owner's phone, dark mode, 1080 × 2400 px, taken 25 December 2026, compared
 with HeliBoard on the same screen. Measured from pixels. Items marked **unmeasured** need a screenshot first: ask the owner, don't guess.
 
+## Capturing the rest
+
+`python tools/keypad/capture.py tour` walks through every screen and saves, for each key, its position, size, corner radius, colours, tones and
+letter height. Run on the source screenshot, it gives the same numbers as the tables below. See `SETUP.md`.
+
+### Values you can't see
+
+Use the APK only for a value that can't be measured on screen, such as a colour rule or an animation's length.
+
+- Unpack **resources only**: `apktool d -s <gboard>.apk -o reference/gboard-res`. The `-s` leaves the code packed. Don't use JADX,
+  Ghidra or Zword on it.
+- Take single values (a colour role, a size, a duration) and write them here as numbers, marked "from resources".
+- Copy no files: no XML, images, icons, fonts, sounds or text.
+- Check each value against the screen. Apps can choose between several at run time, so the file may not be what is shown.
+- It stays in `/reference/`. Nothing from it is committed.
+
 ## Colours
 
 Gboard's dark colours in the screenshot fall on standard Material 3 tones.
@@ -113,9 +129,9 @@ Same keys, colours and type, plus:
 
 ## How to check it
 
-1. Build, open the same field on the same phone, and take a matching screenshot into `/reference/` (git-ignored).
-2. Overlay the two. Key edges should line up within 2 px at 1080 wide.
-3. Sample the six colours above. They should match within 2 steps per channel.
+1. Build, open the same field on the same phone, and capture it with `capture.py shot`, using the same name as the Gboard capture.
+2. Run `capture.py compare`. Pass is "no differences over 2 px or 2 colour steps", apart from differences listed in this file.
+3. Look at the difference picture it saves for anything the numbers miss, such as icons.
 4. Automated: test the size maths and tones at 1080 × 2400 and 1920 × 1080.
 5. Clear the app's data and check the defaults above on a fresh install, including haptics.
 6. Last: the owner compares them side by side. Their verdict beats the numbers.
