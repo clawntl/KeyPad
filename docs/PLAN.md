@@ -48,12 +48,13 @@ Up from the top row reaches the suggestions or toolbar. First run asks for one p
 - [ ] Tools installed as in `SETUP.md`
 - [ ] **(device)** `capture.py tour` with Gboard, on the phone and on the G2
 - [ ] **(device)** `capture.py video` with Gboard, one for each unmeasured row in `BEHAVIOUR.md`
+- [ ] **(device)** `capture.py haptics` with Gboard, on the phone and on the G2
 - [ ] **(device)** `capture.py jank typing` on Gboard and HeliBoard, three runs each
 - [ ] **(device)** G2 details: `adb shell wm density`, `adb shell dumpsys input`, `adb shell getevent -lp`, repeated in each Controller Style and L2/R2 Mode in Handheld Settings
 - [ ] **(device)** Type the ten phrases below on LeanKeyboard, Inlay and Gboard; note time and errors
 - [ ] Fill the **unmeasured** items in `LOOK.md` and `BEHAVIOUR.md` from the captures
 
-Phase 1 can start before this is finished. Phase 2 needs the phone captures, phase 3 the videos, and phase 4 the G2 details.
+Phase 1 can start before this is finished. Phase 2 needs the phone captures, phase 4 the videos and haptics, and phase 5 the G2 details.
 
 ## Phase 1: A separate app
 
@@ -79,31 +80,49 @@ Makes KeyPad a good everyday phone keyboard before any controller work.
 - [ ] Bundled font with its licence, matched glyph sizes, corner hints
 - [ ] Rounded icons
 - [ ] Defaults from the "Feel and defaults" table in `LOOK.md`: haptics, emoji key and number row on from a fresh install
-- [ ] Toolbar: six even buttons, voice in a circle, no dividers
 - [ ] Same look for symbols pages, emoji panel, clipboard, long-press popups and key previews
+- [ ] Floating window: rounded, in proportion, one bar to drag it by
 - [ ] Tests for sizes and tones
 
 **Done when**
 - [ ] `capture.py compare` against Gboard shows only the differences listed in `LOOK.md`, in dark and light mode
 - [ ] **(device)** The owner uses it on the phone for two days and has no "that's not Gboard" list left
 
-## Phase 3: Gboard feel
+## Phase 3: Toolbar, menu and settings
+
+- [ ] Toolbar: six even buttons, voice in a circle, no dividers, no scrolling
+- [ ] Menu: tiles, pages, chevrons and the open and close state, from `LOOK.md`
+- [ ] Text editing panel
+- [ ] Editing: drag to reorder tiles and pin them to the toolbar, with old toolbar settings carried over
+- [ ] One-handed, floating, split and resize start from the menu
+- [ ] Settings app restyled through `Preference` and `SearchSettingsScreen`, and regrouped
+- [ ] Search still finds every setting that existed before; test this
+
+**Done when**
+- [ ] `capture.py compare` on both menu pages shows only the differences listed in `LOOK.md`
+- [ ] **(device)** Everything the old toolbar could do can still be reached, in two taps or fewer
+- [ ] **(device)** The owner is happy with the toolbar, menu and settings on the phone and the G2
+
+## Phase 4: Gboard feel
 
 - [ ] Key popup, pressed state, accents popup and panel changes, timed from the videos
 - [ ] Space bar: a larger distance before the cursor moves, with no jump when it starts
 - [ ] Delete: speed-up and whole words, matched to Gboard
 - [ ] Suggestions replace the toolbar while typing, without a jump
 - [ ] Autocorrect: test set of real examples, then tuning, as in `BEHAVIOUR.md`
-- [ ] Layout choices (docked, split, floating) behind one toolbar button
+- [ ] Floating: smooth drag, drag to dock, one-to-one resize from any corner, reset
+- [ ] Haptics matched to the recordings, for every action in the `BEHAVIOUR.md` table
 - [ ] Late frames measured on a release build and fixed
 
 **Done when**
 - [ ] Every row in `BEHAVIOUR.md` has a measured Gboard value and a decision
+- [ ] `capture.py haptics` gives the same vibrations for KeyPad as for Gboard, action by action
+- [ ] Tests show that a whole resize drag rebuilds the keyboard exactly once
 - [ ] The autocorrect test set scores better than HeliBoard's defaults
-- [ ] **(device)** `capture.py jank` shows no more late frames than Gboard, on the phone and the G2
+- [ ] **(device)** `capture.py jank` shows no more late frames than Gboard, on the phone and the G2, while typing and while resizing
 - [ ] **(device)** The owner's list of rough edges in `BEHAVIOUR.md` is empty after two days of use
 
-## Phase 4: Controller typing
+## Phase 5: Controller typing
 
 - [ ] `controller.input`: buttons, hat, sticks and triggers to actions, adapted from Inlay's `GridKeyboardService`, `InputHelpers` and `FaceButtons`
 - [ ] `controller.nav`: next key by position, remembering the column across wide keys
@@ -119,27 +138,27 @@ twice; closing or disconnecting mid-hold leaves nothing repeating.
 **Done when**
 - [ ] **(device)** All ten phrases typed on the G2 without touching the screen, with no lost or doubled presses
 - [ ] **(device)** The app underneath never reacts, and game controls work the moment the keyboard closes
-- [ ] **(device)** With no controller, the phone still looks and behaves exactly as it did in phase 3
+- [ ] **(device)** With no controller, the phone still looks and behaves exactly as it did in phase 4
 
-## Phase 5: Layouts that switch
+## Phase 6: Layouts that switch
 
-- [ ] Large split and small panel, built on HeliBoard's split and floating modes
+- [ ] Large split, built on HeliBoard's split mode, and the small panel, built on phase 4's floating window
 - [ ] Automatic switching with the rules above, L3, and the lock setting
-- [ ] Panel position remembered per screen; moved by controller
+- [ ] Panel position remembered per screen; moved, resized and docked by controller, with the same haptics
 
 **Done when**
 - [ ] Tests confirm 7 mm keys and 15% coverage at 1920 × 1080
 - [ ] **(device)** No wrong key typed when the layout changes, over a normal day of use
 
-## Phase 6: Everything by controller
+## Phase 7: Everything by controller
 
-- [ ] Suggestions, toolbar, emoji (with search and categories), clipboard, symbols, accents popup, cursor and selection
+- [ ] Suggestions, toolbar, menu, text editing, emoji (with search and categories), clipboard, symbols, accents popup, cursor and selection
 - [ ] Settings usable by controller
 
 **Done when**
 - [ ] **(device)** Each one can be opened, used and closed without touching the screen
 
-## Phase 7: More devices and release
+## Phase 8: More devices and release
 
 - [ ] Optional dual-stick mode: each stick moves a cursor on its half, L2/R2 type
 - [ ] 4:3, small and vertical handhelds; a phone with a Bluetooth controller

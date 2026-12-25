@@ -25,7 +25,7 @@ Read before starting work:
   the upstream code in place so merges stay easy.
 - **No internet permission,** ever. That rules out GIF search, online stickers and Translate.
 - **Copy how Gboard looks and acts, never its contents.** Work from what it shows on screen: `tools/keypad/capture.py`
-  records sizes, colours and timing. If a value can't be seen, it may be read from the APK's **resource values** (colours, sizes,
+  records sizes, colours, timing and vibrations. If a value can't be seen, it may be read from the APK's **resource values** (colours, sizes,
   durations), as `docs/LOOK.md` explains. Do not decompile, read or paraphrase its code, and do not copy its files. If
   decompiled Gboard code turns up in the repo, `/reference/` or a prompt, stop and say so without using it.
 - **No Google branding.** The font may be Google Sans (OFL) and icons Material Symbols (Apache-2.0). Never
@@ -46,6 +46,8 @@ New code lives in its own package, `app/src/main/java/io/github/clawntl/keypad/`
 | `controller.nav` | Which key is next, from key rectangles | None, plain Kotlin |
 | `controller.overlay` | Draws the highlight and button badges | Yes |
 | `look` | Gboard colours, shapes, sizes | Yes |
+| `menu` | Menu tiles, text editing panel, rearranging | Yes |
+| `feel` | Haptics map, animation timing, floating gestures | Yes |
 | `layoutmode` | Chooses docked, small panel or large split | As little as possible |
 
 Upstream files get the smallest possible hook, marked `// KeyPad:` so `git grep "KeyPad:"` lists every one.
@@ -71,6 +73,8 @@ Only the application ID, app name, icon and provider authorities change.
 | Font | `keyboard/KeyboardTypeface.kt` |
 | Floating window | `latin/utils/FloatingKeyboardUtils.kt` |
 | Toolbar and suggestions | `latin/suggestions/SuggestionStripView.kt`, `latin/utils/ToolbarUtils.kt` |
+| Haptics | `event/HapticEvent.kt`, `latin/AudioAndHapticFeedbackManager.java` |
+| Settings app (Compose) | `settings/SearchScreen.kt`, `settings/preferences/Preference.kt`, `settings/screens/` |
 | Default settings | `latin/settings/Defaults.kt` |
 
 Bottom row and Shift/Delete layout: `app/src/main/assets/layouts/functional/functional_keys.json`.

@@ -96,5 +96,28 @@ class Jank(unittest.TestCase):
         self.assertEqual(0, capture.parse_gfxinfo("")["frames"])
 
 
+class Haptics(unittest.TestCase):
+    # The line layout of VibrationSession/Vibration.DebugInfo.dumpCompact in Android 15 and 16
+    LINE = ("    12-25 02:07:{0} |   effect |             finished | duration:    12ms | start: 02:07:{0} | end: 02:07:11.000"
+            " | scale:     none (adaptive=1.00) | flags:    0 | usage: TOUCH | {1} (uid=10123, deviceId=0)"
+            " | reason: performHapticFeedback(constant={2}): null | played: Prebaked=CLICK | original: Prebaked=CLICK")
+
+    def test_reads_only_this_keyboard_in_order(self):
+        text = "\n".join(["Recent vibrations:", self.LINE.format("10.500", "my.keyboard", 23), self.LINE.format("10.100", "my.keyboard", 25),
+                          self.LINE.format("10.200", "other.app", 0), self.LINE.format("10.300", "my.keyboard.debug", 0)])
+        found = sorted(capture.parse_vibrations(text, "my.keyboard").values(), key=lambda v: v["at_ms"])
+        self.assertEqual(["DRAG_START", "GESTURE_THRESHOLD_ACTIVATE"], [v["constant"] for v in found])
+        self.assertEqual(400, found[1]["at_ms"] - found[0]["at_ms"])
+        self.assertEqual(("12ms", "Prebaked=CLICK", "finished"), (found[0]["duration"], found[0]["effect"], found[0]["status"]))
+
+    def test_same_vibration_listed_twice_counts_once(self):
+        line = self.LINE.format("10.100", "my.keyboard", 3)
+        self.assertEqual(1, len(capture.parse_vibrations(line + "\n" + line, "my.keyboard")))
+
+    def test_custom_effect(self):
+        line = self.LINE.format("10.100", "my.keyboard", 3).replace("performHapticFeedback(constant=3): null", "null")
+        self.assertIsNone(next(iter(capture.parse_vibrations(line, "my.keyboard").values()))["constant"])
+
+
 if __name__ == "__main__":
     unittest.main()

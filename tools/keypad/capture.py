@@ -8,6 +8,8 @@ Works on Windows and Linux. Needs Python 3.9+, Pillow (pip install pillow) and a
     python tools/keypad/capture.py shot letters-dark    one capture of what is on screen now
     python tools/keypad/capture.py shot popup-e --hold e    capture while a key is held down
     python tools/keypad/capture.py video key-popup      record 10 seconds, to time animations
+    python tools/keypad/capture.py haptics              guided: every vibration the keyboard plays
+    python tools/keypad/capture.py haptics float-dock   record one action
     python tools/keypad/capture.py jank typing          count late frames while you type
     python tools/keypad/capture.py measure picture.png  measure a screenshot you already have
     python tools/keypad/capture.py compare A.json B.json    list every difference
@@ -37,6 +39,32 @@ ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "reference"
 REMOTE_DUMP = "/data/local/tmp/keypad-dump.xml"
 REMOTE_VIDEO = "/data/local/tmp/keypad-video.mp4"
+HAPTICS = [
+    ("key-tap", "Tap one letter three times."),
+    ("key-hold", "Hold E until the accents show, slide to one, let go."),
+    ("delete-hold", "Type a sentence, then hold delete until it is gone."),
+    ("space-slide", "Slide along the space bar to move the cursor."),
+    ("menu-open", "Open and close the menu."),
+    ("menu-tile", "Tap a tile in the menu."),
+    ("menu-edit", "Tap the pencil, drag one tile to a new place, let go."),
+    ("float-on", "Turn floating on."),
+    ("float-drag", "Drag the floating keyboard around and let go in the middle."),
+    ("float-dock", "Drag it onto the exit target at the bottom, hold a moment, let go."),
+    ("float-resize", "Float again. Drag a corner in and out slowly, as far as it goes both ways."),
+    ("float-reset", "Tap Reset."),
+    ("dock-resize", "Dock it. Use Resize and drag the top edge up and down."),
+    ("suggestion", "Type hel and tap a suggestion."),
+    ("emoji", "Open emoji, scroll, switch category, tap one."),
+]
+
+# android.view.HapticFeedbackConstants
+HAPTIC_NAMES = {
+    0: "LONG_PRESS", 1: "VIRTUAL_KEY", 3: "KEYBOARD_TAP", 4: "CLOCK_TICK", 6: "CONTEXT_CLICK", 7: "KEYBOARD_RELEASE",
+    8: "VIRTUAL_KEY_RELEASE", 9: "TEXT_HANDLE_MOVE", 12: "GESTURE_START", 13: "GESTURE_END", 16: "CONFIRM", 17: "REJECT",
+    21: "TOGGLE_ON", 22: "TOGGLE_OFF", 23: "GESTURE_THRESHOLD_ACTIVATE", 24: "GESTURE_THRESHOLD_DEACTIVATE",
+    25: "DRAG_START", 26: "SEGMENT_TICK", 27: "SEGMENT_FREQUENT_TICK",
+}
+
 SAME_COLOUR = 4  # steps per channel that still count as the same colour
 
 TOUR = [
@@ -49,12 +77,19 @@ TOUR = [
     ("symbols-2", "Tap =\\<", None),
     ("popup-e", "Go back to letters. The script will hold the E key for you.", "e"),
     ("emoji", "Open the emoji panel.", None),
-    ("menu", "Close emoji and open the menu (four squares, top left).", None),
+    ("menu-1", "Close emoji and open the menu (four squares, top left).", None),
+    ("menu-2", "Swipe to the menu's second page.", None),
+    ("menu-edit", "Tap the pencil, to rearrange the menu.", None),
+    ("text-editing", "Leave editing. Open Text editing from the menu.", None),
+    ("one-handed", "Turn on One-handed.", None),
+    ("resize", "Turn One-handed off. Choose Resize.", None),
     ("clipboard", "Open the clipboard.", None),
     ("password", "Tap a password field.", None),
     ("url", "Tap a browser address bar.", None),
     ("landscape", "Turn the device to landscape, keyboard docked. On the G2, start here.", None),
     ("floating", "Turn on floating.", None),
+    ("floating-resize", "Drag a corner of the floating keyboard a little, so the resize marks show.", None),
+    ("floating-drag", "Drag it by the bar and keep holding, so the exit target shows. Press Enter with your other hand.", None),
     ("split", "Turn on split, if it is offered.", None),
 ]
 
@@ -378,6 +413,58 @@ def jank(adb, name, seconds):
           f"90% within {result['p90_ms']} ms, 99% within {result['p99_ms']} ms. Saved {target}")
 
 
+def parse_vibrations(text, package):
+    """Vibrations this app asked for, oldest first, from 'dumpsys vibrator_manager' on Android 15 and 16."""
+    found = {}
+    for line in text.splitlines():
+        parts = [p.strip() for p in line.split(" | ")]
+        if len(parts) < 6 or not any(p.startswith(f"{package} (") for p in parts):
+            continue
+        when = re.search(r"\d\d-\d\d (\d\d):(\d\d):(\d\d)\.(\d{3})", parts[0])
+        if not when:
+            continue
+        field = lambda name: next((p[len(name) + 1:].strip() for p in parts if p.startswith(name + ":")), None)
+        h, m, sec, ms = map(int, when.groups())
+        constant = re.search(r"constant=(-?\d+)", field("reason") or "")
+        number = int(constant.group(1)) if constant else None
+        found[line.strip()] = {
+            "at_ms": ((h * 60 + m) * 60 + sec) * 1000 + ms,
+            "constant": HAPTIC_NAMES.get(number, f"constant {number}") if constant else None,
+            "status": parts[2], "duration": field("duration"), "scale": field("scale"), "usage": field("usage"),
+            "effect": field("original") or field("played"),
+        }
+    return found
+
+
+def haptics(adb, name, seconds):
+    info = adb.info()
+    read = lambda: parse_vibrations(adb.shell("dumpsys vibrator_manager"), info["keyboard"])
+    before = read()
+    print(f"  Go. Recording for {seconds} seconds.")
+    time.sleep(seconds)
+    new = sorted((v for k, v in read().items() if k not in before), key=lambda v: v["at_ms"])
+    start = new[0]["at_ms"] if new else 0
+    for v in new:
+        v["at_ms"] -= start
+        print(f"  +{v['at_ms']:>5} ms  {v['constant'] or 'custom effect':<28} {v['duration']}  {v['effect']}  ({v['status']})")
+    if not new:
+        print("  Nothing recorded. Either this action has no vibration, or this Android version logs them differently."
+              " Check with key-tap, which should always show some.")
+    target = folder(info) / f"haptics-{name}.json"
+    target.write_text(json.dumps({"name": name, **info, "vibrations": new}, indent=1), encoding="utf-8")
+    print(f"  Saved {target}")
+
+
+def haptics_tour(adb, seconds):
+    print("Turn on the keyboard's vibration and open a text field. s = skip, q = stop.\n")
+    for name, what in HAPTICS:
+        answer = input(f"[{name}] {what}\n  Press Enter, then do it: ").strip().lower()
+        if answer == "q":
+            break
+        if answer != "s":
+            haptics(adb, name, seconds)
+
+
 def differences(a, b, pixels=2, steps=2):
     """Every key that differs between two captures. Positions are relative to the keyboard's bottom left."""
     out = []
@@ -435,6 +522,7 @@ def main():
     s = sub.add_parser("shot"); s.add_argument("name"); s.add_argument("--hold", metavar="KEY")
     s = sub.add_parser("video"); s.add_argument("name"); s.add_argument("--seconds", type=int, default=10)
     s = sub.add_parser("jank"); s.add_argument("name"); s.add_argument("--seconds", type=int, default=20)
+    s = sub.add_parser("haptics"); s.add_argument("name", nargs="?"); s.add_argument("--seconds", type=int, default=8)
     s = sub.add_parser("measure"); s.add_argument("picture")
     s = sub.add_parser("compare"); s.add_argument("first"); s.add_argument("second")
     a = p.parse_args()
@@ -455,6 +543,8 @@ def main():
         capture(adb, a.name, a.hold)
     elif a.command == "video":
         video(adb, a.name, a.seconds)
+    elif a.command == "haptics":
+        haptics(adb, a.name, a.seconds) if a.name else haptics_tour(adb, a.seconds)
     elif a.command == "jank":
         jank(adb, a.name, a.seconds)
 

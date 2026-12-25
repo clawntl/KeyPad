@@ -2,8 +2,24 @@
 
 With no controller in use, KeyPad should look like stock Gboard. This file holds the numbers to match.
 
-**Source:** a screenshot of Gboard in portrait on the owner's phone, dark mode, 1080 × 2400 px, taken 25 December 2026, compared
+**Source:** screenshots of Gboard in portrait on the owner's phone, dark mode, 1080 × 2400 px, taken 25 December 2026, compared
 with HeliBoard on the same screen. Measured from pixels. Items marked **unmeasured** need a screenshot first: ask the owner, don't guess.
+
+## Design system: Material 3
+
+The target is **Material 3** (Material You), which Gboard's colours and shapes follow. Where the measurements here and the Material 3 guidelines differ,
+the measurements win: the goal is Gboard, not a textbook.
+
+| Part | HeliBoard today | KeyPad |
+| --- | --- | --- |
+| Keys, toolbar, popups, emoji | Drawn by hand, with themes from Android 5's original Material Design (2014). They are the `lxx` files, and `#263238` is that era's Blue Grey | Still drawn by hand, using Material 3 colour roles, corner sizes and type |
+| "Dynamic colors" theme | Wallpaper colours, but on tones Gboard doesn't use | The right Material 3 roles, listed below |
+| Settings app | Already uses the Compose Material 3 library, but as plain full-width rows | Same library, with its large top bar and grouped cards |
+
+- There is no switch to turn on. No library draws a keyboard, so `look` turns Material 3 roles into the colours and shapes the key-drawing code needs.
+- Take roles from one place, `look`. No colour or corner size is written directly in drawing code.
+- Keep typing surfaces as plain Views. Compose is fine for settings. Use it inside the keyboard window only if `capture.py jank` shows no cost.
+- Upstream holds back some Compose versions to support Android 5. Raising the minimum version is the owner's decision, not a side effect.
 
 ## Capturing the rest
 
@@ -89,6 +105,10 @@ Sizes are fractions of keyboard width (W), so they work on any screen.
 - **Empty field:** the toolbar shows six evenly spaced buttons, with voice last in a filled circle. No dividers and no arrow button.
 - **While typing:** suggestions take the toolbar's place. **Unmeasured.**
 
+- **No scrolling row.** HeliBoard packs up to eleven small icons into a strip that scrolls sideways and gets cut off in floating mode. KeyPad
+  shows at most six, evenly spaced. Everything else lives in the menu.
+- Icons whose feature can't be used in this field stay in place, dimmed to `#686868`.
+
 Gboard's toolbar includes GIF, stickers and Translate, which need the internet. KeyPad keeps the same spacing and uses:
 
 | Slot | Gboard | KeyPad |
@@ -96,9 +116,87 @@ Gboard's toolbar includes GIF, stickers and Translate, which need the internet. 
 | 1 | Menu | Menu |
 | 2 | Stickers | Clipboard |
 | 3 | GIF | Undo |
-| 4 | Translate | Resize or floating |
+| 4 | Translate | Floating |
 | 5 | Settings | Settings |
 | 6 | Voice | Voice, handed to an installed voice keyboard |
+
+## Menu
+
+The menu button (four squares) swaps the keys for a page of large tiles. The toolbar stays where it is, and the keyboard keeps its height.
+
+| Part | px at W = 1080 | Colour |
+| --- | --- | --- |
+| Menu button while open | 89 px circle holding a cross | `#474747`, tone 30 |
+| Tile | 465 × 147, full pill | `#393939`, tone 24 |
+| Gap between tiles, both ways | 22 | |
+| Left and right margin | 64 | |
+| First tile below the keyboard's top edge | 180 | |
+| Tile icon, from the tile's left edge | 50, about 60 wide | `#E2E2E2` |
+| Tile label, from the tile's left edge | 148 | `#E2E2E2` |
+| Page dots | 16 px, 32 apart, centred | current `#919191`, other `#585858` |
+| Edit button, bottom right | 189 × 84 pill, outline only, pencil icon | `#919191` |
+
+- Two columns, three rows, then swipe sideways to the next page.
+- A tile with a **chevron** opens another panel. One without acts at once.
+- **Unmeasured:** label size, pressed tile, a tile that is switched on, light mode, the edit screen, landscape and floating versions.
+
+| Page | KeyPad tiles |
+| --- | --- |
+| 1 | One-handed · Text editing › · Floating · Split · Clipboard › · Theme › |
+| 2 | Resize · Undo · Redo · Number pad · Emoji › · Autofill |
+
+- "Controller ›" joins page 2 once a controller has been used on this device, never before.
+- **Text editing** is a full panel with large buttons for arrows, select, select all, copy, cut and paste. It replaces the nine HeliBoard toolbar keys
+  that do those jobs one at a time.
+- Left out: Share, Scan text (needs a camera and text recognition), Translate, stickers, GIF.
+- **Edit** (pencil): drag any tile to reorder it, or onto the toolbar to pin it there. This replaces HeliBoard's three "Select toolbar keys" lists.
+  Keep those keys' actions and saved settings working underneath.
+
+## Floating window
+
+| Part | Measured | Colour |
+| --- | --- | --- |
+| Window corner radius | about 50 px | |
+| Window | 855 × 626 and 876 × 699 px in the two captures | `#1F1F1F`, with a soft shadow |
+| Bar to drag it by, bottom centre | 189 × 12 px, fully rounded | `#BCBCBC`, dimmed to `#8F8F8F` while resizing |
+| Hide (chevron) and switch keyboard (globe) | Either side of the bar | `#C6C6C6` |
+| Resize marks | Four curved strokes, 12 px thick, just outside each corner | `#FFB4AB` |
+| Reset, only while resizing | 211 × 74 px pill, bottom right, icon and label | `#303030` |
+| Exit target, only while dragging | 252 × 116 px pill, bottom centre of the screen | `#FFFFFF` |
+| Hint above the target | 620 × 129 px bubble pointing at it | `#E2E2E2`, dark text |
+
+- Keys, gaps, corners and letters shrink with the window, in proportion. HeliBoard squeezes them into narrow columns, with letters touching the key edges.
+- **Limit the shape:** letter keys stay between 0.7 and 1.3 times as tall as they are wide. These limits are KeyPad's own; replace them if Gboard's
+  are measured.
+- The app behind dims slightly while the exit target shows.
+- HeliBoard's square corners and its two unlabelled handles (arrow and dots) go.
+- The G2's small panel is this same window.
+
+## Settings app
+
+Rounded cards on a plain background, one card per group.
+
+| Part | px at W = 1080 | Colour |
+| --- | --- | --- |
+| Page background | | `#1F1F1F` |
+| Row | 996 × 190, margins 42 | `#393939` |
+| Gap between rows in a group | 5 | |
+| Gap between groups | 73 | |
+| Corners: outside of a group / between rows | 53 / 11 | |
+| Back button | 105 px circle | `#353535` |
+| Row label, from the screen's left edge | 222 | `#E2E2E2`, second line `#C6C6C6` |
+
+- Large title that shrinks into the bar when scrolling. The standard Material 3 large top bar does this.
+- Every HeliBoard settings row goes through `Preference` in `settings/preferences/Preference.kt`, and every page through `SearchSettingsScreen` in
+  `settings/SearchScreen.kt`. Restyle those two and the whole app follows. Don't restyle page by page.
+- Keep HeliBoard's settings search.
+
+| Group | Pages |
+| --- | --- |
+| 1 | Languages · Preferences · Theme |
+| 2 | Corrections and suggestions · Voice typing · Emoji |
+| 3 | Clipboard · Menu and toolbar · Layout and size · Controller |
+| 4 | Advanced (the rest of HeliBoard's options) · About |
 
 ## Feel and defaults
 

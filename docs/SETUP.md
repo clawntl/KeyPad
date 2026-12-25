@@ -45,6 +45,7 @@ Debugging over Wi-Fi also works, and keeps the G2's USB port free.
 ```sh
 python tools/keypad/capture.py tour                  # guided, about ten minutes per device
 python tools/keypad/capture.py video key-popup       # one per row in BEHAVIOUR.md
+python tools/keypad/capture.py haptics               # guided: records every vibration (Android 15 and 16)
 python tools/keypad/capture.py jank typing
 python tools/keypad/capture.py compare <gboard>.json <keypad>.json
 ```
