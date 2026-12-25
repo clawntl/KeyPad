@@ -17,7 +17,7 @@ First read AGENTS.md, docs/PLAN.md, docs/LOOK.md, docs/BEHAVIOUR.md and docs/SET
 
 Four things matter most:
 - With no controller in use it must look like stock Gboard. Use the numbers in docs/LOOK.md. If a value is marked unmeasured, tell me which tools/keypad/capture.py command to run.
-- Copy how Gboard looks and behaves, never its code or files. Don't decompile it.
+- Copy how Gboard looks and behaves, never its code or files. Decompile it if necessary, we have Zword and REA + Ghidra available if needed.
 - Controller badges and the highlight show only while a controller is being used.
 - No swipe typing, no internet permission, and no pull requests or issues on the upstream projects.
 ```
